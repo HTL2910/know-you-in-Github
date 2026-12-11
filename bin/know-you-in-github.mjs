@@ -12,6 +12,7 @@ const VALID_ORIGINS = new Set(["all", "original", "fork", "active"]);
 const VALID_SORTS = new Set(["need", "stars", "forks", "updated", "name"]);
 const VALID_FORMATS = new Set(["svg", "archify-json"]);
 const VALID_CATEGORIES = new Set(["all", "hidden-gem", "quick-win", "revival", "productize"]);
+const VALID_MODES = new Set(["rising", "gems", "upgrade", "trending"]);
 
 class CliUsageError extends Error {
   constructor(message) {
@@ -29,19 +30,23 @@ function getHelpText() {
     "  know-you-in-github <command> [args] [options]",
     "",
     "COMMANDS",
-    "  profile <user-or-url>        Synthesize developer dossier, domains, tech stack & top repos",
-    "  match <user-or-url>          Rank repositories by intent (learning, use, fork, contribute)",
-    "  repo <owner/repo-or-url>     Inspect a single repository with README & live language breakdown",
+    "  discover <topic-or-domain>   Hunt rising, hidden-gem, or upgrade-ready GitHub repos globally",
+    "  hunt <topic-or-domain>       Alias for discover (ai, software, python, agents, cli, security...)",
+    "  devs <topic-or-domain>       Find top active builders shipping repos in a field/language",
     "  opportunities <user-or-url>  Find high-potential, under-packaged, or revivable repos to improve",
     "  audit <owner/repo-or-url>    Deep health scorecard (CI, tests, tree hygiene, issues, P0-P2 plan)",
     "  ecosystem <user-or-url>      Analyze domain maturity, overlapping clusters, and portfolio gaps",
+    "  profile <user-or-url>        Synthesize developer dossier, domains, tech stack & top repos",
+    "  match <user-or-url>          Rank repositories by intent (learning, use, fork, contribute)",
+    "  repo <owner/repo-or-url>     Inspect a single repository with README & live language breakdown",
     "  compare <u1> <u2> [u3] [u4]  Compare 2 to 4 GitHub profiles side-by-side",
     "  arch <user|owner/repo>       Export standalone 4-layer SVG or Archify v1 showcase JSON",
     "  help                         Show this help message",
     "",
     "COMMON OPTIONS",
     "  --json                       Emit structured JSON output instead of Markdown/receipt",
-    "  --out <file>                 Write output to a file path (creates parent directories)",
+    "  --out <file>                 Write text/JSON/SVG output to a file path",
+    "  --html <file>                Export interactive Obsidian HTML visual board to <file>",
     "  --token <pat>                GitHub PAT (defaults to GITHUB_TOKEN / GH_TOKEN / gh auth token)",
     "  --no-gh-auth                 Skip `gh auth token` CLI fallback",
     "  --max-pages <n>              Max GitHub repo pages (100/page, default: 10)",
@@ -50,12 +55,16 @@ function getHelpText() {
     "  -h, --help                   Show help",
     "",
     "COMMAND OPTIONS",
-    "  profile:       --top <n> (default 10), --enrich <n> (default 0)",
+    "  discover/hunt: --lang <name>, --mode <rising|gems|upgrade|trending>, --days <n> (default 90),",
+    "                 --limit <n> (default 10), --probe <n> (default 0), --html <file>",
+    "  devs:          --lang <name>, --days <n>, --limit <n>, --include-orgs, --html <file>",
+    "  profile:       --top <n> (default 10), --enrich <n> (default 0), --html <file>",
     "  match:         --need <learning|use|fork|contribute|all>, --domain <name>, --lang <name>,",
     "                 --origin <all|original|fork|active>, --query <text>,",
     "                 --sort <need|stars|forks|updated|name>, --limit <n> (default 15)",
     "  opportunities: --category <all|hidden-gem|quick-win|revival|productize>,",
-    "                 --probe <n> (default 0, tree+release check on top N), --limit <n> (default 12)",
+    "                 --probe <n> (default 0), --limit <n> (default 12), --html <file>",
+    "  audit:         --html <file>",
     "  arch:          --format <svg|archify-json> (default: svg)",
     "",
   ].join("\n");
@@ -74,6 +83,7 @@ function parseArgs(argv) {
   const flags = {
     json: false,
     noGhAuth: false,
+    includeOrgs: false,
     fixtures: [],
   };
 
@@ -95,6 +105,10 @@ function parseArgs(argv) {
       flags.noGhAuth = true;
       continue;
     }
+    if (arg === "--include-orgs") {
+      flags.includeOrgs = true;
+      continue;
+    }
 
     if (arg.startsWith("-")) {
       const valueFlags = new Set([
@@ -104,6 +118,7 @@ function parseArgs(argv) {
         "--token",
         "--fixture",
         "--out",
+        "--html",
         "--need",
         "--domain",
         "--lang",
@@ -114,6 +129,8 @@ function parseArgs(argv) {
         "--format",
         "--category",
         "--probe",
+        "--mode",
+        "--days",
       ]);
       if (!valueFlags.has(arg)) {
         throw new CliUsageError(`Unknown option "${arg}". Run with --help to see supported flags.`);
@@ -128,6 +145,7 @@ function parseArgs(argv) {
       else if (arg === "--limit") flags.limit = parseIntFlag(arg, val, 1);
       else if (arg === "--token") flags.token = val;
       else if (arg === "--out") flags.out = val;
+      else if (arg === "--html") flags.html = val;
       else if (arg === "--fixture") {
         flags.fixture = val;
         flags.fixtures.push(val);
@@ -163,6 +181,15 @@ function parseArgs(argv) {
         flags.category = val;
       } else if (arg === "--probe") {
         flags.probe = parseIntFlag(arg, val, 0);
+      } else if (arg === "--mode") {
+        if (!VALID_MODES.has(val)) {
+          throw new CliUsageError(
+            `Invalid --mode "${val}". Use rising, gems, upgrade, or trending.`
+          );
+        }
+        flags.mode = val;
+      } else if (arg === "--days") {
+        flags.days = parseIntFlag(arg, val, 1);
       }
       continue;
     }
@@ -191,6 +218,15 @@ function writeOutOrPrint(outPath, payload, asJsonReceipt, meta = {}) {
   process.stdout.write(payload);
 }
 
+function maybeWriteHtmlBoard(htmlPath, kind, data) {
+  if (!htmlPath) return null;
+  const resolved = path.resolve(htmlPath);
+  const html = Engine.HtmlBoard.renderHtmlBoard(kind, data);
+  fs.mkdirSync(path.dirname(resolved), { recursive: true });
+  fs.writeFileSync(resolved, html, "utf8");
+  return resolved;
+}
+
 async function run() {
   const { positionals, flags } = parseArgs(process.argv.slice(2));
 
@@ -212,6 +248,60 @@ async function run() {
     fixture: flags.fixture,
   };
 
+  if (command === "discover" || command === "hunt") {
+    if (args.length < 1) {
+      throw new CliUsageError(`Command '${command}' requires <topic-or-domain>.`);
+    }
+    const result = await Engine.discoverRepos(args.join(" "), {
+      ...commonOpts,
+      lang: flags.language,
+      mode: flags.mode || "rising",
+      days: flags.days || 90,
+      limit: flags.limit || 10,
+      probe: flags.probe || 0,
+    });
+    const htmlPath = maybeWriteHtmlBoard(flags.html, "discover", result);
+    const enrichedResult = htmlPath ? { ...result, htmlPath } : result;
+    const output = flags.json
+      ? JSON.stringify(enrichedResult, null, 2) + "\n"
+      : Engine.Formatters.formatDiscoverMarkdown(result) +
+        (htmlPath ? `\n_Visual HTML board written to ${htmlPath}_\n` : "");
+    writeOutOrPrint(flags.out, output, flags.json, {
+      command,
+      target: result.presetLabel,
+      matchedCount: result.totalFound,
+      htmlPath,
+    });
+    return;
+  }
+
+  if (command === "devs") {
+    if (args.length < 1) {
+      throw new CliUsageError("Command 'devs' requires <topic-or-domain>.");
+    }
+    const result = await Engine.discoverBuilders(args.join(" "), {
+      ...commonOpts,
+      lang: flags.language,
+      mode: flags.mode,
+      days: flags.days || 90,
+      limit: flags.limit || 10,
+      includeOrgs: flags.includeOrgs,
+    });
+    const htmlPath = maybeWriteHtmlBoard(flags.html, "devs", result);
+    const enrichedResult = htmlPath ? { ...result, htmlPath } : result;
+    const output = flags.json
+      ? JSON.stringify(enrichedResult, null, 2) + "\n"
+      : Engine.Formatters.formatDevsMarkdown(result) +
+        (htmlPath ? `\n_Visual HTML board written to ${htmlPath}_\n` : "");
+    writeOutOrPrint(flags.out, output, flags.json, {
+      command,
+      target: result.presetLabel,
+      builders: result.builders.length,
+      htmlPath,
+    });
+    return;
+  }
+
   if (command === "profile") {
     if (args.length < 1) {
       throw new CliUsageError("Command 'profile' requires <user-or-url>.");
@@ -220,10 +310,13 @@ async function run() {
       ...commonOpts,
       enrich: flags.enrich || 0,
     });
+    const htmlPath = maybeWriteHtmlBoard(flags.html, "profile", result);
+    const enrichedResult = htmlPath ? { ...result, htmlPath } : result;
     const output = flags.json
-      ? JSON.stringify(result, null, 2) + "\n"
-      : Engine.Formatters.formatProfileMarkdown(result, { top: flags.top || 10 });
-    writeOutOrPrint(flags.out, output, flags.json, { command, target: result.username });
+      ? JSON.stringify(enrichedResult, null, 2) + "\n"
+      : Engine.Formatters.formatProfileMarkdown(result, { top: flags.top || 10 }) +
+        (htmlPath ? `\n_Visual HTML board written to ${htmlPath}_\n` : "");
+    writeOutOrPrint(flags.out, output, flags.json, { command, target: result.username, htmlPath });
     return;
   }
 
@@ -309,13 +402,17 @@ async function run() {
       probe: flags.probe || 0,
       limit: flags.limit || 12,
     });
+    const htmlPath = maybeWriteHtmlBoard(flags.html, "opportunities", result);
+    const enrichedResult = htmlPath ? { ...result, htmlPath } : result;
     const output = flags.json
-      ? JSON.stringify(result, null, 2) + "\n"
-      : Engine.Formatters.formatOpportunitiesMarkdown(result);
+      ? JSON.stringify(enrichedResult, null, 2) + "\n"
+      : Engine.Formatters.formatOpportunitiesMarkdown(result) +
+        (htmlPath ? `\n_Visual HTML board written to ${htmlPath}_\n` : "");
     writeOutOrPrint(flags.out, output, flags.json, {
       command,
       target: result.username,
       matchedCount: result.matchedCount,
+      htmlPath,
     });
     return;
   }
@@ -325,14 +422,18 @@ async function run() {
       throw new CliUsageError("Command 'audit' requires <owner/repo-or-url>.");
     }
     const result = await Engine.auditRepo(args[0], commonOpts);
+    const htmlPath = maybeWriteHtmlBoard(flags.html, "audit", result);
+    const enrichedResult = htmlPath ? { ...result, htmlPath } : result;
     const output = flags.json
-      ? JSON.stringify(result, null, 2) + "\n"
-      : Engine.Formatters.formatAuditMarkdown(result);
+      ? JSON.stringify(enrichedResult, null, 2) + "\n"
+      : Engine.Formatters.formatAuditMarkdown(result) +
+        (htmlPath ? `\n_Visual HTML board written to ${htmlPath}_\n` : "");
     writeOutOrPrint(flags.out, output, flags.json, {
       command,
       target: result.fullName,
       healthScore: result.audit.healthScore,
       grade: result.audit.grade,
+      htmlPath,
     });
     return;
   }

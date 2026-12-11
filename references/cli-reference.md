@@ -1,4 +1,4 @@
-# CLI Reference — `know-you-in-github` v1.1.0
+# CLI Reference — `know-you-in-github` v1.2.0
 
 ## Invocation
 
@@ -12,52 +12,47 @@ know-you-in-github <command> [arguments] [options]
 2. `GITHUB_TOKEN` environment variable
 3. `GH_TOKEN` environment variable
 4. `gh auth token` CLI subprocess fallback (disabled if `--no-gh-auth` or `KNOW_GITHUB_NO_GH_AUTH=1`)
-5. Anonymous GitHub REST requests (60 requests/hour limit)
+5. Anonymous GitHub REST requests
 
-Tokens are passed solely via `Authorization: Bearer ...` headers and are never printed to stdout, stderr, or saved files.
+## Discovery Commands (Global GitHub Search)
 
-## Commands
+### `discover <topic-or-domain>` (alias: `hunt`)
+Searches active GitHub repositories globally using compact domain presets (`ai`, `agents`, `software`, `web`, `backend`, `cli`, `security`, `mobile`, `game`, `data`, `devtools`, `automation`, `systems`), programming language names (`python`, `rust`, `typescript`, `go`, ...), or free-text queries.
+
+- `--lang <language>`: restrict to `language:<lang>`
+- `--mode <rising|gems|upgrade|trending>` (default: `rising`)
+  - `rising`: created recently + high `★/day` velocity (automatic fallback without `created:` cap if niche `< 3` hits)
+  - `gems`: `stars:50..2500`, active recent codebase
+  - `upgrade`: active repos with open issues / missing polish
+  - `trending`: `stars:>=200` category leaders
+- `--days <n>` (default: `90`), `--limit <n>` (default: `10`), `--probe <n>` (live CI/test/release check on top N)
+- `--html <file>`: export interactive dark-Obsidian visual discovery board
+- `--fixture <file>`, `--json`, `--out <file>`
+
+### `devs <topic-or-domain>`
+Discovers and ranks individual builders actively shipping repositories in `<topic-or-domain>`.
+
+- `--lang <language>`, `--days <n>`, `--limit <n>`, `--include-orgs`, `--html <file>`, `--json`, `--out <file>`
+
+## Account & Repository Commands
 
 ### `opportunities <user-or-url>`
-Scans repositories of `<user>` and ranks original projects with the strongest improvement or growth upside across 4 buckets (`hidden-gem`, `quick-win`, `revival`, `productize`).
-
-- `--category <all|hidden-gem|quick-win|revival|productize>` (default: `all`)
-- `--probe <n>`: inspect live `/git/trees/{branch}?recursive=1` + `/releases` for top `n` candidates to catch missing CI, tests, releases, and risky files (default: `0`).
-- `--limit <n>` (default: `12`), `--max-pages <n>` (default: `10`), `--fixture <file>`, `--json`, `--out <file>`.
-- `--json` payload: `{ username, totalEvaluated, matchedCount, category, probeCount, bucketCounts, opportunities, summaryInsights, truncated, rateLimit, generatedAt }`.
+- `--category <all|hidden-gem|quick-win|revival|productize>`, `--probe <n>`, `--limit <n>`, `--html <file>`, `--json`, `--out <file>`
 
 ### `audit <owner/repo-or-url>`
-Runs a deep single-repository health inspection over metadata, README, live language breakdown, recursive git tree, 20 recent commits, top contributors, open issues/PRs, and releases.
-
-- `--fixture <file>` (reads `audit` or `audits[repo]`), `--json`, `--out <file>`.
-- `--json` payload: `{ owner, repo, fullName, analyzed, languages, readmeText, audit: { healthScore, grade, upgradePotentialScore, pillars, tree, commits, pulse, upgradeActions }, rateLimit, generatedAt }`.
+- Deep 5-pillar scorecard, tree hygiene, commits, issue/PR pulse, P0/P1/P2 roadmap. Supports `--html <file>`, `--json`, `--out <file>`.
 
 ### `ecosystem <user-or-url>`
-Evaluates domain maturity rates (demo %, license %, activity), clusters overlapping/duplicate repositories by shared signals, and surfaces portfolio gaps and cross-repo synergies.
-
-- `--max-pages <n>`, `--fixture <file>`, `--json`, `--out <file>`.
-- `--json` payload: `{ username, profile, summary, ecosystem: { username, totalRepos, domainMaturity, clusters, portfolioGaps, synergies }, truncated, rateLimit, generatedAt }`.
+- Domain maturity matrix, pairwise overlap clusters, portfolio gaps, synergies.
 
 ### `profile <user-or-url>`
-Synthesizes developer/org dossier, domains, tech stack, strengths, and top flagship repos.
-
-- `--top <n>` (default: `10`), `--enrich <n>` (default: `0`), `--max-pages <n>` (default: `10`), `--fixture <file>`, `--json`, `--out <file>`.
+- `--top <n>`, `--enrich <n>`, `--max-pages <n>`, `--html <file>`, `--json`, `--out <file>`
 
 ### `match <user-or-url>`
-Filters and ranks repositories by intent and technical dimensions.
+- `--need <learning|use|fork|contribute|all>`, `--domain`, `--lang`, `--origin`, `--query`, `--sort`, `--limit <n>`, `--json`
 
-- `--need <learning|use|fork|contribute|all>` (default: `learning`)
-- `--domain <name>`, `--lang <name>`, `--origin <all|original|fork|active>`, `--query <text>`
-- `--sort <need|stars|forks|updated|name>`, `--limit <n>` (default: `15`), `--json`, `--out <file>`.
-
-### `repo <owner/repo-or-url>`
-Fetches `/repos/{owner}/{repo}`, README, and `/languages` for a single repository and computes 4-need scores.
-
-### `compare <u1> <u2> [u3] [u4]`
-Compares 2 to 4 GitHub profiles side-by-side and extracts shared domains, languages, and tech stack.
-
-### `arch <user|owner/repo>`
-Exports standalone Obsidian SVG (`--format svg`) or Archify schema v1 `showcase` JSON (`--format archify-json`).
+### `repo <owner/repo-or-url>` / `compare <u1> <u2> [u3] [u4]` / `arch <user|owner/repo>`
+- Unchanged from v1.0/v1.1; `--format svg|archify-json` on `arch`.
 
 ## Exit Codes
 

@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const rootDir = path.resolve(import.meta.dirname, "..");
 const cliPath = path.join(rootDir, "bin", "know-you-in-github.mjs");
 const fixturePath = path.join(rootDir, "test", "fixtures", "sample-profile.json");
+const searchFixturePath = path.join(rootDir, "test", "fixtures", "sample-search.json");
 const Engine = require(path.join(rootDir, "lib", "index.js"));
 const pkg = require(path.join(rootDir, "package.json"));
 
@@ -305,4 +306,133 @@ test("ecosystem command identifies domain maturity, overlap clusters, and portfo
   assert.equal(md.status, 0, md.stderr);
   assert.match(md.stdout, /Domain Maturity Matrix/);
   assert.match(md.stdout, /Overlapping Clusters/);
+});
+
+test("deep audit honors Get started README headings and [Bug]/[Feature] title prefixes", () => {
+  const customAudit = Engine.DeepAnalysis.buildRepoAudit(
+    {
+      name: "clean-repo",
+      description: "Comprehensive modular engine for code analysis",
+      has_pages: true,
+      license: { spdx_id: "MIT" },
+      topics: ["ai", "cli", "typescript"],
+      size: 2000,
+      fork: false,
+      archived: false,
+    },
+    {
+      name: "clean-repo",
+      description: "Comprehensive modular engine for code analysis",
+      stargazers_count: 150,
+      isOriginal: true,
+      activityLevel: "active",
+      license: { spdx_id: "MIT" },
+      topics: ["ai", "cli", "typescript"],
+    },
+    {
+      readmeText:
+        "# Clean Repo\n\nModular developer tool built for fast code inspection across multiple runtimes and package managers.\n\n## Get started\n\nRun `npx clean-repo audit <owner/repo>` to execute automated repository health validation, lint checks, and test discovery across JavaScript, TypeScript, and Python repositories. Supports JSON output and offline fixtures.\n\n```\nnpx clean-repo --help\n```",
+      treeItems: [
+        { path: "README.md", type: "blob", size: 800 },
+        { path: "LICENSE", type: "blob", size: 1000 },
+        { path: "package.json", type: "blob", size: 500 },
+        { path: ".github/workflows/ci.yml", type: "blob", size: 300 },
+        { path: "tests/app.test.js", type: "blob", size: 400 },
+      ],
+      issues: [
+        { number: 1, title: "[Bug] tensor alignment issue", comments: 0, labels: [] },
+        { number: 2, title: "[Feature] add Zigbee support", comments: 1, labels: [] },
+      ],
+      releases: [{ tag_name: "v1.0.0", name: "v1.0.0", published_at: "2026-12-01T00:00:00Z" }],
+    }
+  );
+  assert.equal(customAudit.pulse.bugIssues, 1);
+  assert.equal(customAudit.pulse.enhancementIssues, 1);
+  assert.ok(!customAudit.upgradeActions.some((a) => a.category === "docs"));
+});
+
+test("discover and hunt rank global search fixtures, render 5-Second Hook, and export XSS-safe HTML", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "kyig-disc-"));
+  try {
+    const htmlPath = path.join(tmpDir, "discover.html");
+    const res = runCli([
+      "discover",
+      "ai",
+      "--lang",
+      "python",
+      "--mode",
+      "rising",
+      "--probe",
+      "1",
+      "--limit",
+      "4",
+      "--fixture",
+      searchFixturePath,
+      "--html",
+      htmlPath,
+      "--json",
+    ]);
+    assert.equal(res.status, 0, res.stderr);
+    const data = JSON.parse(res.stdout);
+    assert.equal(data.presetKey, "ai");
+    assert.equal(data.lang, "python");
+    assert.equal(data.items.length, 4);
+    assert.equal(data.items[0].full_name, "alice/agent-rocket");
+    assert.equal(data.items[0].probed, true);
+    assert.equal(data.items[0].probeSignals.hasCi, true);
+    assert.equal(data.items[0].probeSignals.hasTests, true);
+
+    const html = fs.readFileSync(htmlPath, "utf8");
+    assert.ok(html.includes("Obsidian Visual Board"));
+    assert.ok(!html.includes("<script>alert('xss')</script>"));
+    assert.ok(!html.includes("innerHTML"));
+
+    const huntMd = runCli([
+      "hunt",
+      "ai",
+      "--lang",
+      "python",
+      "--mode",
+      "gems",
+      "--fixture",
+      searchFixturePath,
+    ]);
+    assert.equal(huntMd.status, 0, huntMd.stderr);
+    assert.match(huntMd.stdout, /⚡ 5-Second Hook/);
+    assert.match(huntMd.stdout, /Top Picks To Inspect First/);
+
+    const badMode = runCli(["discover", "ai", "--mode", "bogus"]);
+    assert.equal(badMode.status, 2);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("devs command aggregates builders excluding organizations by default and exports HTML", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "kyig-devs-"));
+  try {
+    const htmlPath = path.join(tmpDir, "devs.html");
+    const res = runCli([
+      "devs",
+      "ai",
+      "--lang",
+      "python",
+      "--fixture",
+      searchFixturePath,
+      "--html",
+      htmlPath,
+      "--json",
+    ]);
+    assert.equal(res.status, 0, res.stderr);
+    const data = JSON.parse(res.stdout);
+    assert.equal(data.builders[0].login, "alice");
+    assert.equal(data.builders[0].matchingRepoCount, 2);
+    assert.ok(!data.builders.some((b) => b.login === "bigcorp"));
+
+    const html = fs.readFileSync(htmlPath, "utf8");
+    assert.ok(html.includes("@alice"));
+    assert.ok(!html.includes("innerHTML"));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

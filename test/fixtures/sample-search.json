@@ -1,0 +1,157 @@
+{
+  "total_count": 5,
+  "items": [
+    {
+      "id": 9001,
+      "name": "agent-rocket",
+      "full_name": "alice/agent-rocket",
+      "html_url": "https://github.com/alice/agent-rocket",
+      "description": "Fast Python LLM agent runtime <script>alert('xss')</script> with streaming traces",
+      "language": "Python",
+      "topics": ["ai", "agent", "llm", "python"],
+      "stargazers_count": 620,
+      "forks_count": 48,
+      "open_issues_count": 6,
+      "fork": false,
+      "archived": false,
+      "has_pages": false,
+      "homepage": "https://alice.dev/agent-rocket",
+      "license": { "spdx_id": "MIT", "name": "MIT License" },
+      "created_at": "2026-11-10T00:00:00Z",
+      "updated_at": "2026-12-10T00:00:00Z",
+      "pushed_at": "2026-12-10T00:00:00Z",
+      "size": 940,
+      "default_branch": "main",
+      "owner": {
+        "login": "alice",
+        "type": "User",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1001?v=4",
+        "html_url": "https://github.com/alice"
+      }
+    },
+    {
+      "id": 9002,
+      "name": "py-mcp-bridge",
+      "full_name": "alice/py-mcp-bridge",
+      "html_url": "https://github.com/alice/py-mcp-bridge",
+      "description": "Lightweight Python MCP bridge for AI tools",
+      "language": "Python",
+      "topics": ["mcp", "ai", "cli"],
+      "stargazers_count": 180,
+      "forks_count": 19,
+      "open_issues_count": 14,
+      "fork": false,
+      "archived": false,
+      "has_pages": false,
+      "homepage": "",
+      "license": { "spdx_id": "Apache-2.0", "name": "Apache License 2.0" },
+      "created_at": "2026-10-01T00:00:00Z",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "pushed_at": "2026-12-09T00:00:00Z",
+      "size": 410,
+      "default_branch": "main",
+      "owner": {
+        "login": "alice",
+        "type": "User",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1001?v=4",
+        "html_url": "https://github.com/alice"
+      }
+    },
+    {
+      "id": 9003,
+      "name": "vector-craft",
+      "full_name": "bobdev/vector-craft",
+      "html_url": "https://github.com/bobdev/vector-craft",
+      "description": "Embedded hybrid search index engine in pure Python",
+      "language": "Python",
+      "topics": ["search", "rag", "vector"],
+      "stargazers_count": 850,
+      "forks_count": 72,
+      "open_issues_count": 21,
+      "fork": false,
+      "archived": false,
+      "has_pages": false,
+      "homepage": "",
+      "license": { "spdx_id": "MIT", "name": "MIT License" },
+      "created_at": "2026-08-15T00:00:00Z",
+      "updated_at": "2026-12-05T00:00:00Z",
+      "pushed_at": "2026-12-05T00:00:00Z",
+      "size": 1250,
+      "default_branch": "main",
+      "owner": {
+        "login": "bobdev",
+        "type": "User",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1002?v=4",
+        "html_url": "https://github.com/bobdev"
+      }
+    },
+    {
+      "id": 9004,
+      "name": "corp-sdk",
+      "full_name": "bigcorp/corp-sdk",
+      "html_url": "https://github.com/bigcorp/corp-sdk",
+      "description": "Organization Python SDK for enterprise workloads",
+      "language": "Python",
+      "topics": ["sdk", "ai"],
+      "stargazers_count": 410,
+      "forks_count": 30,
+      "open_issues_count": 4,
+      "fork": false,
+      "archived": false,
+      "has_pages": false,
+      "homepage": "",
+      "license": { "spdx_id": "Apache-2.0", "name": "Apache License 2.0" },
+      "created_at": "2026-09-20T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z",
+      "pushed_at": "2026-12-01T00:00:00Z",
+      "size": 780,
+      "default_branch": "main",
+      "owner": {
+        "login": "bigcorp",
+        "type": "Organization",
+        "avatar_url": "https://avatars.githubusercontent.com/u/2001?v=4",
+        "html_url": "https://github.com/bigcorp"
+      }
+    },
+    {
+      "id": 9005,
+      "name": "awesome-python-links",
+      "full_name": "curator/awesome-python-links",
+      "html_url": "https://github.com/curator/awesome-python-links",
+      "description": "Curated list of links",
+      "language": "Python",
+      "topics": ["awesome"],
+      "stargazers_count": 90,
+      "forks_count": 8,
+      "open_issues_count": 0,
+      "fork": false,
+      "archived": false,
+      "has_pages": false,
+      "homepage": "",
+      "license": null,
+      "created_at": "2026-09-10T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "pushed_at": "2026-12-02T00:00:00Z",
+      "size": 24,
+      "default_branch": "main",
+      "owner": {
+        "login": "curator",
+        "type": "User",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1003?v=4",
+        "html_url": "https://github.com/curator"
+      }
+    }
+  ],
+  "audits": {
+    "alice/agent-rocket": {
+      "tree": [
+        { "path": "pyproject.toml", "type": "blob", "size": 520 },
+        { "path": ".github/workflows/ci.yml", "type": "blob", "size": 420 },
+        { "path": "tests/test_runner.py", "type": "blob", "size": 850 }
+      ],
+      "releases": [
+        { "tag_name": "v0.3.0", "name": "v0.3.0", "published_at": "2026-12-08T00:00:00Z" }
+      ]
+    }
+  }
+}
