@@ -1,32 +1,37 @@
-# Domain Classification & Need Scoring Model
+# Scoring, Opportunities & Deep Audit Model
 
-## 7 Engineering Domains
+## Engineering Domains & Activity Levels
 
-Repositories are scored deterministically from `name`, `description`, `topics`, `language`, and optional `README` headings/signals (`lib/analyzer.js`):
+Repositories are classified into domains (`AI / ML & Data`, `Web / Frontend`, `Backend / API`, `Mobile`, `CLI / Tooling`, `Security / Networking`, `Game / 3D & Graphics`, `Bot / Automation`, `Learning / Docs`, `Other`) using topics, name/description signals, README headings, and primary language.
 
-1. `AI / ML & Data`
-2. `Web / Frontend`
-3. `Backend / API`
-4. `Mobile`
-5. `CLI / Tooling`
-6. `Security / Networking`
-7. `Game / 3D & Graphics`
-8. `Learning / Docs`
-9. `Other` (fallback when no specific domain rule reaches threshold)
+Activity relative to `nowMs`: `archived` -> `active` (<=90d) -> `recent` (<=365d) -> `stale` (>365d).
 
-## Activity Levels
+## 4-Need Intent Rubric (`0-100`)
 
-Derived relative to analysis timestamp (`nowMs`):
-- `archived`: repository `archived === true`
-- `active`: pushed within 90 days
-- `recent`: pushed within 365 days
-- `stale`: older than 365 days
+1. **`learning`**: tutorials, guides, demos, clear docs, community stars, original code.
+2. **`use`**: ready-to-run packages/CLIs, live demos/Pages, permissive licenses, active maintenance.
+3. **`fork`**: original source, valid SPDX license, templates, open issues, active/recent commits.
+4. **`contribute`**: non-archived original repos with open issues, active maintainers (<=90d), and license.
 
-## 4-Need Scoring Rubric (`0-100`)
+## Opportunity Buckets (`opportunities`)
 
-Each repository receives four independent scores and explicit human-readable reasons (`needScores`, `needReasons`):
+Evaluated across original repositories (skipping self profile-README repos):
 
-1. **`learning` (Learn / Reference)**: favors tutorials/notes/guides/roadmaps/demos (`+22..+24`), clear description (`+14`), documentation signals (`+12..+18`), community stars (`+5..+15`), and original work (`+8`). Penalizes empty zero-size repos (`-15`).
-2. **`use` (Direct Use)**: favors ready binaries/CLI/Docker/packages (`+15..+20`), live homepage or GitHub Pages demo (`+12..+14`), non-library tooling/web/backend domains (`+10`), stars (`+10..+20`), active maintenance (`+10`), and permissive licenses (`+10`). Penalizes `archived` (`-25`).
-3. **`fork` (Fork & Extend)**: favors original non-fork code (`+24` vs `-12`), valid SPDX license (`+18`), GitHub template marker (`+18`), open issues for improvement (`+8`), non-empty code size (`+8`), and recent commits (`+8`).
-4. **`contribute` (Contribute)**: favors active original open-source projects (`+25`), open issues needing work (`+12..+20`), active 90d maintainers (`+20`), community traction (`+5..+15`), and license (`+10`). Penalizes forks (`-20`) and archived repos (`-30`).
+- **`hidden-gem`**: non-archived repo with real code (`size >= 50`) missing topics, description, demo/Pages, or license.
+- **`quick-win`**: active/recent or starred repo with 2+ fast metadata/CI/testing/packaging fixes.
+- **`revival`**: original project with stars, forks, open issues, or `size >= 300` inactive for >180 days (or archived with stars).
+- **`productize`**: substantive non-archived tool/AI/automation/web/backend repo (`size >= 100`) lacking live demo, package site, or releases.
+
+When `--probe N` is enabled, `applyProbeToOpportunity` inspects the git tree and releases of the top `N` repos and surfaces missing CI workflows, missing automated tests, 0 tagged releases, and risky committed files.
+
+## 5-Pillar Repository Health Scorecard (`audit`)
+
+| Pillar | Weight | Signals Evaluated |
+| --- | --- | --- |
+| Structure & Packaging | 20% | Packaging manifests (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `Dockerfile`, `SKILL.md`), lint configs, license, penalized for risky paths (`.env`, `.pem`, `.key`, `node_modules/`, `__pycache__/`) or >5 MB blobs |
+| CI/CD & Testing | 25% | `.github/workflows/*.yml`, GitLab/CircleCI configs, `test/`/`tests/`/`*.test.*`/`*.spec.*` files |
+| Docs & Onboarding | 20% | `README` completeness + install/quickstart sections, description, topics, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/` |
+| Release & Distribution | 15% | Published releases, live homepage/Pages URL, packaging manifests, Conventional Commit discipline |
+| Community & Pulse | 20% | Commit recency (30d/90d), contributor diversity (`busFactorRisk`), unanswered open issues (>14d with 0 comments) vs PR separation |
+
+Grades: `A` (>=85), `B` (>=70), `C` (>=55), `D` (>=40), `F` (<40). Actions are ranked `P0` -> `P1` -> `P2` with effort, impact, concrete evidence, and next steps.

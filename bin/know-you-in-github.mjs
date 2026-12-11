@@ -11,6 +11,7 @@ const VALID_NEEDS = new Set(["learning", "use", "fork", "contribute", "all"]);
 const VALID_ORIGINS = new Set(["all", "original", "fork", "active"]);
 const VALID_SORTS = new Set(["need", "stars", "forks", "updated", "name"]);
 const VALID_FORMATS = new Set(["svg", "archify-json"]);
+const VALID_CATEGORIES = new Set(["all", "hidden-gem", "quick-win", "revival", "productize"]);
 
 class CliUsageError extends Error {
   constructor(message) {
@@ -31,6 +32,9 @@ function getHelpText() {
     "  profile <user-or-url>        Synthesize developer dossier, domains, tech stack & top repos",
     "  match <user-or-url>          Rank repositories by intent (learning, use, fork, contribute)",
     "  repo <owner/repo-or-url>     Inspect a single repository with README & live language breakdown",
+    "  opportunities <user-or-url>  Find high-potential, under-packaged, or revivable repos to improve",
+    "  audit <owner/repo-or-url>    Deep health scorecard (CI, tests, tree hygiene, issues, P0-P2 plan)",
+    "  ecosystem <user-or-url>      Analyze domain maturity, overlapping clusters, and portfolio gaps",
     "  compare <u1> <u2> [u3] [u4]  Compare 2 to 4 GitHub profiles side-by-side",
     "  arch <user|owner/repo>       Export standalone 4-layer SVG or Archify v1 showcase JSON",
     "  help                         Show this help message",
@@ -46,11 +50,13 @@ function getHelpText() {
     "  -h, --help                   Show help",
     "",
     "COMMAND OPTIONS",
-    "  profile: --top <n> (default 10), --enrich <n> (default 0)",
-    "  match:   --need <learning|use|fork|contribute|all>, --domain <name>, --lang <name>,",
-    "           --origin <all|original|fork|active>, --query <text>,",
-    "           --sort <need|stars|forks|updated|name>, --limit <n> (default 15)",
-    "  arch:    --format <svg|archify-json> (default: svg)",
+    "  profile:       --top <n> (default 10), --enrich <n> (default 0)",
+    "  match:         --need <learning|use|fork|contribute|all>, --domain <name>, --lang <name>,",
+    "                 --origin <all|original|fork|active>, --query <text>,",
+    "                 --sort <need|stars|forks|updated|name>, --limit <n> (default 15)",
+    "  opportunities: --category <all|hidden-gem|quick-win|revival|productize>,",
+    "                 --probe <n> (default 0, tree+release check on top N), --limit <n> (default 12)",
+    "  arch:          --format <svg|archify-json> (default: svg)",
     "",
   ].join("\n");
 }
@@ -106,6 +112,8 @@ function parseArgs(argv) {
         "--sort",
         "--limit",
         "--format",
+        "--category",
+        "--probe",
       ]);
       if (!valueFlags.has(arg)) {
         throw new CliUsageError(`Unknown option "${arg}". Run with --help to see supported flags.`);
@@ -146,6 +154,15 @@ function parseArgs(argv) {
           throw new CliUsageError(`Invalid --format "${val}". Use svg or archify-json.`);
         }
         flags.format = val;
+      } else if (arg === "--category") {
+        if (!VALID_CATEGORIES.has(val)) {
+          throw new CliUsageError(
+            `Invalid --category "${val}". Use all, hidden-gem, quick-win, revival, or productize.`
+          );
+        }
+        flags.category = val;
+      } else if (arg === "--probe") {
+        flags.probe = parseIntFlag(arg, val, 0);
       }
       continue;
     }
@@ -278,6 +295,60 @@ async function run() {
       kind: result.kind,
       target: result.target,
       format: result.format,
+    });
+    return;
+  }
+
+  if (command === "opportunities") {
+    if (args.length < 1) {
+      throw new CliUsageError("Command 'opportunities' requires <user-or-url>.");
+    }
+    const result = await Engine.findOpportunities(args[0], {
+      ...commonOpts,
+      category: flags.category || "all",
+      probe: flags.probe || 0,
+      limit: flags.limit || 12,
+    });
+    const output = flags.json
+      ? JSON.stringify(result, null, 2) + "\n"
+      : Engine.Formatters.formatOpportunitiesMarkdown(result);
+    writeOutOrPrint(flags.out, output, flags.json, {
+      command,
+      target: result.username,
+      matchedCount: result.matchedCount,
+    });
+    return;
+  }
+
+  if (command === "audit") {
+    if (args.length < 1) {
+      throw new CliUsageError("Command 'audit' requires <owner/repo-or-url>.");
+    }
+    const result = await Engine.auditRepo(args[0], commonOpts);
+    const output = flags.json
+      ? JSON.stringify(result, null, 2) + "\n"
+      : Engine.Formatters.formatAuditMarkdown(result);
+    writeOutOrPrint(flags.out, output, flags.json, {
+      command,
+      target: result.fullName,
+      healthScore: result.audit.healthScore,
+      grade: result.audit.grade,
+    });
+    return;
+  }
+
+  if (command === "ecosystem") {
+    if (args.length < 1) {
+      throw new CliUsageError("Command 'ecosystem' requires <user-or-url>.");
+    }
+    const result = await Engine.analyzeEcosystem(args[0], commonOpts);
+    const output = flags.json
+      ? JSON.stringify(result, null, 2) + "\n"
+      : Engine.Formatters.formatEcosystemMarkdown(result);
+    writeOutOrPrint(flags.out, output, flags.json, {
+      command,
+      target: result.username,
+      clusters: result.ecosystem.clusters.length,
     });
     return;
   }

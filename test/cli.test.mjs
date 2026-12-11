@@ -77,8 +77,8 @@ test("profile command analyzes offline fixture into Markdown and structured JSON
   assert.equal(jsonRes.status, 0, jsonRes.stderr);
   const data = JSON.parse(jsonRes.stdout);
   assert.equal(data.username, "sampledev");
-  assert.equal(data.summary.stats.totalRepos, 4);
-  assert.equal(data.summary.stats.originalRepos, 3);
+  assert.equal(data.summary.stats.totalRepos, 5);
+  assert.equal(data.summary.stats.originalRepos, 4);
   assert.equal(data.summary.stats.forkRepos, 1);
   assert.ok(data.summary.topTechStack.length > 0);
   const enriched = data.repos.find((r) => r.name === "agent-scanner");
@@ -219,4 +219,90 @@ test("arch command exports XML-safe SVG and valid Archify v1 showcase JSON", () 
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("opportunities command scores and probes under-packaged repos accurately", () => {
+  const res = runCli([
+    "opportunities",
+    "sampledev",
+    "--fixture",
+    fixturePath,
+    "--probe",
+    "3",
+    "--limit",
+    "5",
+    "--json",
+  ]);
+  assert.equal(res.status, 0, res.stderr);
+  const data = JSON.parse(res.stdout);
+  assert.equal(data.username, "sampledev");
+  assert.ok(data.matchedCount >= 2);
+  const linter = data.opportunities.find((o) => o.name === "agent-linter");
+  assert.ok(linter, "agent-linter should be surfaced as an opportunity");
+  assert.equal(linter.probed, true);
+  assert.ok(linter.gaps.some((g) => /Missing CI workflow/i.test(g)));
+  assert.ok(linter.gaps.some((g) => /Missing SPDX LICENSE/i.test(g)));
+
+  const filtered = runCli([
+    "opportunities",
+    "sampledev",
+    "--fixture",
+    fixturePath,
+    "--category",
+    "revival",
+    "--json",
+  ]);
+  assert.equal(filtered.status, 0, filtered.stderr);
+  const rev = JSON.parse(filtered.stdout);
+  assert.ok(rev.opportunities.every((o) => o.buckets.includes("revival")));
+
+  const badCat = runCli(["opportunities", "sampledev", "--category", "invalid"]);
+  assert.equal(badCat.status, 2);
+});
+
+test("audit command computes 5 pillars, separates PRs from issues, and flags risky files", () => {
+  const res = runCli(["audit", "sampledev/agent-scanner", "--fixture", fixturePath, "--json"]);
+  assert.equal(res.status, 0, res.stderr);
+  const data = JSON.parse(res.stdout);
+  assert.equal(data.fullName, "sampledev/agent-scanner");
+  assert.ok(Number.isInteger(data.audit.healthScore));
+  assert.ok(["A", "B", "C", "D", "F"].includes(data.audit.grade));
+  assert.equal(data.audit.tree.hasCi, true);
+  assert.equal(data.audit.tree.hasTests, true);
+  assert.ok(data.audit.tree.riskyFiles.includes(".env"));
+  assert.equal(data.audit.pulse.openIssueCount, 1);
+  assert.equal(data.audit.pulse.openPrCount, 1);
+  assert.equal(data.audit.commits.conventionalCommitRatio, 100);
+  assert.equal(data.audit.upgradeActions[0].priority, "P0");
+  assert.match(data.audit.upgradeActions[0].evidence, /\.env/);
+
+  const md = runCli(["audit", "sampledev/agent-scanner", "--fixture", fixturePath]);
+  assert.equal(md.status, 0, md.stderr);
+  assert.match(md.stdout, /5-Pillar Health Scorecard/);
+  assert.match(md.stdout, /Prioritized Upgrade Roadmap/);
+
+  // Empty deep data should never produce NaN or crash
+  const emptyAudit = Engine.DeepAnalysis.buildRepoAudit(
+    { name: "empty", size: 0, fork: false },
+    { name: "empty", stargazers_count: 0, isOriginal: true, topics: [] },
+    {}
+  );
+  assert.ok(Number.isFinite(emptyAudit.healthScore));
+  assert.ok(Number.isFinite(emptyAudit.upgradePotentialScore));
+});
+
+test("ecosystem command identifies domain maturity, overlap clusters, and portfolio gaps", () => {
+  const res = runCli(["ecosystem", "sampledev", "--fixture", fixturePath, "--json"]);
+  assert.equal(res.status, 0, res.stderr);
+  const data = JSON.parse(res.stdout);
+  assert.ok(Array.isArray(data.ecosystem.domainMaturity));
+  assert.ok(data.ecosystem.clusters.length >= 1, "agent-scanner & agent-linter should form a cluster");
+  const firstCluster = data.ecosystem.clusters[0];
+  assert.ok(firstCluster.repos.includes("agent-scanner"));
+  assert.ok(firstCluster.repos.includes("agent-linter"));
+
+  const md = runCli(["ecosystem", "sampledev", "--fixture", fixturePath]);
+  assert.equal(md.status, 0, md.stderr);
+  assert.match(md.stdout, /Domain Maturity Matrix/);
+  assert.match(md.stdout, /Overlapping Clusters/);
 });
