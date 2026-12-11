@@ -383,7 +383,8 @@ test("discover and hunt rank global search fixtures, render 5-Second Hook, and e
     assert.equal(data.items[0].probeSignals.hasTests, true);
 
     const html = fs.readFileSync(htmlPath, "utf8");
-    assert.ok(html.includes("Obsidian Visual Board"));
+    assert.ok(html.includes("Executive Visual Briefing"));
+    assert.ok(html.includes("<svg"));
     assert.ok(!html.includes("<script>alert('xss')</script>"));
     assert.ok(!html.includes("innerHTML"));
 
@@ -432,6 +433,90 @@ test("devs command aggregates builders excluding organizations by default and ex
     const html = fs.readFileSync(htmlPath, "utf8");
     assert.ok(html.includes("@alice"));
     assert.ok(!html.includes("innerHTML"));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("brief command auto-detects repo, profile, and topic and emits Executive Visual HTML reports", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "kyig-brief-"));
+  try {
+    const repoHtml = path.join(tmpDir, "repo-brief.html");
+    const rRes = runCli([
+      "brief",
+      "sampledev/agent-scanner",
+      "--fixture",
+      fixturePath,
+      "--html",
+      repoHtml,
+    ]);
+    assert.equal(rRes.status, 0, rRes.stderr);
+    assert.match(rRes.stdout, /⚡ Executive Brief:/);
+    assert.match(rRes.stdout, /🎯 3 Key Takeaways/);
+    const rHtmlRaw = fs.readFileSync(repoHtml, "utf8");
+    assert.ok(rHtmlRaw.includes("<svg"));
+    assert.ok(rHtmlRaw.includes("themeToggle"));
+    assert.ok(rHtmlRaw.includes("printBtn"));
+    assert.ok(rHtmlRaw.includes("copyTldrBtn"));
+    assert.ok(!rHtmlRaw.includes("innerHTML"));
+    assert.ok(!rHtmlRaw.includes("<script>alert"));
+
+    const profHtml = path.join(tmpDir, "profile-brief.html");
+    const pRes = runCli([
+      "brief",
+      "sampledev",
+      "--fixture",
+      fixturePath,
+      "--probe",
+      "1",
+      "--html",
+      profHtml,
+      "--json",
+    ]);
+    assert.equal(pRes.status, 0, pRes.stderr);
+    const pJson = JSON.parse(pRes.stdout);
+    assert.equal(pJson.briefType, "profile");
+    assert.ok(fs.readFileSync(profHtml, "utf8").includes("Developer Brief:"));
+
+    const topicHtml = path.join(tmpDir, "topic-brief.html");
+    const tRes = runCli([
+      "brief",
+      "ai",
+      "--lang",
+      "python",
+      "--fixture",
+      searchFixturePath,
+      "--html",
+      topicHtml,
+      "--json",
+    ]);
+    assert.equal(tRes.status, 0, tRes.stderr);
+    const tJson = JSON.parse(tRes.stdout);
+    assert.equal(tJson.briefType, "topic");
+    assert.ok(fs.readFileSync(topicHtml, "utf8").includes("Field Briefing:"));
+
+    const ecoHtml = path.join(tmpDir, "eco.html");
+    const eRes = runCli(["ecosystem", "sampledev", "--fixture", fixturePath, "--html", ecoHtml]);
+    assert.equal(eRes.status, 0, eRes.stderr);
+    assert.ok(fs.readFileSync(ecoHtml, "utf8").includes("Ecosystem Strategy:"));
+
+    const cmpHtml = path.join(tmpDir, "cmp.html");
+    const cRes = runCli([
+      "compare",
+      "sampledev",
+      "sampledev",
+      "--fixture",
+      fixturePath,
+      "--fixture",
+      fixturePath,
+      "--html",
+      cmpHtml,
+    ]);
+    assert.equal(cRes.status, 0, cRes.stderr);
+    assert.ok(fs.readFileSync(cmpHtml, "utf8").includes("Developer Comparison:"));
+
+    const badType = runCli(["brief", "sampledev", "--type", "bogus"]);
+    assert.equal(badType.status, 2);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

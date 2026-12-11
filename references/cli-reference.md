@@ -1,4 +1,4 @@
-# CLI Reference — `know-you-in-github` v1.2.0
+# CLI Reference — `know-you-in-github` v1.3.0
 
 ## Invocation
 
@@ -13,6 +13,16 @@ know-you-in-github <command> [arguments] [options]
 3. `GH_TOKEN` environment variable
 4. `gh auth token` CLI subprocess fallback (disabled if `--no-gh-auth` or `KNOW_GITHUB_NO_GH_AUTH=1`)
 5. Anonymous GitHub REST requests
+
+## One-Shot Executive Briefing
+
+### `brief <repo|user|topic>`
+Auto-detects target type (`repo` when `owner/repo` or GitHub repo URL, `topic` for domain presets / `--lang` / `--mode` / phrases, otherwise `profile`) unless overridden with `--type <auto|repo|profile|topic>`.
+
+- Outputs compact Markdown (`⚡ Executive Verdict`, `🎯 3 Key Takeaways`, `🏆 Top Spotlight`) or rich `--json`.
+- With `--html <file>`, renders a magazine-grade report containing pure-SVG gauges, horizontal bar charts, donut charts, Dark/Light theme toggle, Copy TL;DR button, and Print/PDF styles.
+- `--no-peers`: skip rising-peer discovery when briefing a single repository.
+- Also accepts `--lang`, `--mode`, `--days`, `--limit`, `--probe`, `--fixture`, `--out`.
 
 ## Discovery Commands (Global GitHub Search)
 

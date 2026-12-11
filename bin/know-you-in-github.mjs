@@ -13,6 +13,7 @@ const VALID_SORTS = new Set(["need", "stars", "forks", "updated", "name"]);
 const VALID_FORMATS = new Set(["svg", "archify-json"]);
 const VALID_CATEGORIES = new Set(["all", "hidden-gem", "quick-win", "revival", "productize"]);
 const VALID_MODES = new Set(["rising", "gems", "upgrade", "trending"]);
+const VALID_BRIEF_TYPES = new Set(["auto", "repo", "profile", "topic"]);
 
 class CliUsageError extends Error {
   constructor(message) {
@@ -30,6 +31,7 @@ function getHelpText() {
     "  know-you-in-github <command> [args] [options]",
     "",
     "COMMANDS",
+    "  brief <repo|user|topic>      One-shot executive brief + visual HTML report (auto-detects type)",
     "  discover <topic-or-domain>   Hunt rising, hidden-gem, or upgrade-ready GitHub repos globally",
     "  hunt <topic-or-domain>       Alias for discover (ai, software, python, agents, cli, security...)",
     "  devs <topic-or-domain>       Find top active builders shipping repos in a field/language",
@@ -55,6 +57,7 @@ function getHelpText() {
     "  -h, --help                   Show help",
     "",
     "COMMAND OPTIONS",
+    "  brief:         --type <auto|repo|profile|topic>, --lang, --mode, --days, --probe, --no-peers, --html",
     "  discover/hunt: --lang <name>, --mode <rising|gems|upgrade|trending>, --days <n> (default 90),",
     "                 --limit <n> (default 10), --probe <n> (default 0), --html <file>",
     "  devs:          --lang <name>, --days <n>, --limit <n>, --include-orgs, --html <file>",
@@ -84,6 +87,7 @@ function parseArgs(argv) {
     json: false,
     noGhAuth: false,
     includeOrgs: false,
+    noPeers: false,
     fixtures: [],
   };
 
@@ -109,6 +113,10 @@ function parseArgs(argv) {
       flags.includeOrgs = true;
       continue;
     }
+    if (arg === "--no-peers") {
+      flags.noPeers = true;
+      continue;
+    }
 
     if (arg.startsWith("-")) {
       const valueFlags = new Set([
@@ -119,6 +127,7 @@ function parseArgs(argv) {
         "--fixture",
         "--out",
         "--html",
+        "--type",
         "--need",
         "--domain",
         "--lang",
@@ -146,6 +155,14 @@ function parseArgs(argv) {
       else if (arg === "--token") flags.token = val;
       else if (arg === "--out") flags.out = val;
       else if (arg === "--html") flags.html = val;
+      else if (arg === "--type") {
+        if (!VALID_BRIEF_TYPES.has(val)) {
+          throw new CliUsageError(
+            `Invalid --type "${val}". Use auto, repo, profile, or topic.`
+          );
+        }
+        flags.type = val;
+      }
       else if (arg === "--fixture") {
         flags.fixture = val;
         flags.fixtures.push(val);
@@ -247,6 +264,35 @@ async function run() {
     maxPages: flags.maxPages,
     fixture: flags.fixture,
   };
+
+  if (command === "brief") {
+    if (args.length < 1) {
+      throw new CliUsageError("Command 'brief' requires <repo|user|topic>.");
+    }
+    const result = await Engine.buildBrief(args.join(" "), {
+      ...commonOpts,
+      type: flags.type || "auto",
+      lang: flags.language,
+      mode: flags.mode,
+      days: flags.days,
+      limit: flags.limit,
+      probe: flags.probe || 0,
+      noPeers: flags.noPeers,
+    });
+    const htmlPath = maybeWriteHtmlBoard(flags.html, "brief", result);
+    const enrichedResult = htmlPath ? { ...result, htmlPath } : result;
+    const output = flags.json
+      ? JSON.stringify(enrichedResult, null, 2) + "\n"
+      : Engine.Formatters.formatBriefMarkdown(result) +
+        (htmlPath ? `\n_Visual HTML board written to ${htmlPath}_\n` : "");
+    writeOutOrPrint(flags.out, output, flags.json, {
+      command,
+      briefType: result.briefType,
+      target: result.target,
+      htmlPath,
+    });
+    return;
+  }
 
   if (command === "discover" || command === "hunt") {
     if (args.length < 1) {
@@ -365,12 +411,16 @@ async function run() {
       ...commonOpts,
       fixtures: flags.fixtures,
     });
+    const htmlPath = maybeWriteHtmlBoard(flags.html, "compare", result);
+    const enrichedResult = htmlPath ? { ...result, htmlPath } : result;
     const output = flags.json
-      ? JSON.stringify(result, null, 2) + "\n"
-      : Engine.Formatters.formatCompareMarkdown(result);
+      ? JSON.stringify(enrichedResult, null, 2) + "\n"
+      : Engine.Formatters.formatCompareMarkdown(result) +
+        (htmlPath ? `\n_Visual HTML board written to ${htmlPath}_\n` : "");
     writeOutOrPrint(flags.out, output, flags.json, {
       command,
       targets: result.profiles.map((p) => p.username),
+      htmlPath,
     });
     return;
   }
@@ -443,13 +493,17 @@ async function run() {
       throw new CliUsageError("Command 'ecosystem' requires <user-or-url>.");
     }
     const result = await Engine.analyzeEcosystem(args[0], commonOpts);
+    const htmlPath = maybeWriteHtmlBoard(flags.html, "ecosystem", result);
+    const enrichedResult = htmlPath ? { ...result, htmlPath } : result;
     const output = flags.json
-      ? JSON.stringify(result, null, 2) + "\n"
-      : Engine.Formatters.formatEcosystemMarkdown(result);
+      ? JSON.stringify(enrichedResult, null, 2) + "\n"
+      : Engine.Formatters.formatEcosystemMarkdown(result) +
+        (htmlPath ? `\n_Visual HTML board written to ${htmlPath}_\n` : "");
     writeOutOrPrint(flags.out, output, flags.json, {
       command,
       target: result.username,
       clusters: result.ecosystem.clusters.length,
+      htmlPath,
     });
     return;
   }
