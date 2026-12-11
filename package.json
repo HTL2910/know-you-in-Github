@@ -1,0 +1,43 @@
+{
+  "name": "know-you-in-github",
+  "version": "1.0.0",
+  "description": "AI Agent Skill & zero-dependency CLI to analyze GitHub profiles, score repositories by intent (learn/use/fork/contribute), compare developers, and export architecture SVGs & Archify JSON.",
+  "license": "MIT",
+  "author": "HTL2910",
+  "homepage": "https://github.com/HTL2910/know-you-in-Github",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HTL2910/know-you-in-Github.git"
+  },
+  "bugs": {
+    "url": "https://github.com/HTL2910/know-you-in-Github/issues"
+  },
+  "bin": {
+    "know-you-in-github": "./bin/know-you-in-github.mjs"
+  },
+  "main": "./lib/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "bin/",
+    "lib/",
+    "references/"
+  ],
+  "keywords": [
+    "ai-agent",
+    "agent-skill",
+    "github",
+    "github-profile",
+    "repository-analyzer",
+    "cli",
+    "archify"
+  ],
+  "scripts": {
+    "test": "node --test test/cli.test.mjs",
+    "lint:skill": "node test/verify-skill.mjs"
+  }
+}
