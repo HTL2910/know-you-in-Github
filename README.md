@@ -12,15 +12,23 @@
 
 ## Visual Briefing Preview
 
-Generated live with `know-you-in-github brief https://github.com/Aditya1404Sal/wasmdroid --html brief-wasmdroid.html`:
+### 1. Everyday Summary (`--audience plain`, default)
 
-### Executive Overview — Health Gauge, 5-Pillar Scorecard, Code Donut & Rising Peers
+Clean 5-second overview, side-by-side comparison vs similar projects, and collapsible developer metrics (`brief https://github.com/Aditya1404Sal/wasmdroid --html report.html`):
 
-![Executive Visual Briefing Overview](./docs/screenshots/executive-brief-overview.jpg)
+![Everyday Plain Summary Preview](./docs/screenshots/v1.5-plain-summary.png)
 
-### Actionable Engineering Output — Prioritized P0–P2 Roadmap & Active Open Issues
+### 2. Developer Audit & Competitive Benchmarking Matrix (`--audience tech`)
 
-![Prioritized Upgrade Roadmap and Active Issues](./docs/screenshots/executive-brief-roadmap.jpg)
+Full head-to-head table, moat vs gaps analysis, 5-pillar health scorecard, and P0–P2 roadmap (`--audience tech`):
+
+![Developer Audit and Competitive Matrix Preview](./docs/screenshots/v1.5-tech-benchmark.png)
+
+### 3. Global Field & Trend Discovery (`brief ai --lang python --mode gems`)
+
+Velocity (`★/day`) & top builder SVG charts with instant filterable repo cards:
+
+![Global Field Discovery Preview](./docs/screenshots/v1.5-field-discovery.png)
 
 ---
 
