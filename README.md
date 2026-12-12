@@ -6,7 +6,36 @@
 [![Node](https://img.shields.io/badge/node-%3E%3D18-fbbf24?style=flat-square)](#)
 [![Agent Skill](https://img.shields.io/badge/AI%20Agent-Skill-0ea5e9?style=flat-square)](./SKILL.md)
 
-**AI Agent Skill & zero-dependency Node CLI** for **5-second GitHub comprehension**. Run a single `brief <target> --html report.html` on any repository, developer, or field (`ai`, `software`, `python`, `rust`, ...) to generate a magazine-grade **Executive Visual Report** with inline SVG gauges/charts, Dark/Light toggle, Print/PDF export, and 1-click TL;DR copy.
+**AI Agent Skill & zero-dependency Node CLI** built for **5-second GitHub comprehension**. Run a single `brief <target> --html report.html` on any repository, developer profile, or technical field (`ai`, `software`, `python`, `rust`, ...) to generate a magazine-grade **Executive Visual Report** with inline SVG gauges/charts, Dark/Light mode toggle, 1-click Copy TL;DR, and Print/PDF export.
+
+---
+
+## Visual Briefing Preview
+
+Generated live with `know-you-in-github brief https://github.com/Aditya1404Sal/wasmdroid --html brief-wasmdroid.html`:
+
+### Executive Overview — Health Gauge, 5-Pillar Scorecard, Code Donut & Rising Peers
+
+![Executive Visual Briefing Overview](./docs/screenshots/executive-brief-overview.jpg)
+
+### Actionable Engineering Output — Prioritized P0–P2 Roadmap & Active Open Issues
+
+![Prioritized Upgrade Roadmap and Active Issues](./docs/screenshots/executive-brief-roadmap.jpg)
+
+---
+
+## Capabilities at a Glance
+
+| Capability | Command | Output |
+| --- | --- | --- |
+| **One-Shot Executive Briefing** | `brief <repo\|user\|topic>` | Auto-detects target type; outputs ⚡ 5-Second Verdict + 3 Key Takeaways + optional SVG-chart HTML report (`--html`) |
+| **Global Repo Discovery** | `discover <topic>` / `hunt <topic>` | Searches across GitHub (`rising` `★/day` velocity, `gems`, `upgrade`, `trending`) by field preset (`ai`, `agents`, `software`, `cli`, `security`...) & `--lang` |
+| **Active Builder Discovery** | `devs <topic>` | Ranks active developers shipping in a niche by total stars & peak `★/day` velocity |
+| **Account Upgrade Radar** | `opportunities <user>` | Surfaces `hidden-gem`, `quick-win`, `revival`, and `productize` candidates (with optional `--probe N` live tree inspection) |
+| **5-Pillar Repo Audit** | `audit <owner/repo>` | Scores Structure & Packaging, CI/CD & Testing, Docs & Onboarding, Release & Distribution, Community & Pulse (`A–F` + P0/P1/P2 roadmap) |
+| **Ecosystem Strategy** | `ecosystem <user>` | Computes domain maturity rates, detects overlapping project clusters, and surfaces portfolio gaps & cross-repo synergies |
+| **Profile, Match & Compare** | `profile` · `match` · `repo` · `compare` | Evaluates developer focus, scores repos against 4 intents (`learning`, `use`, `fork`, `contribute`), and compares 2–4 accounts side-by-side |
+| **Architecture Diagrams** | `arch <user\|owner/repo>` | Exports standalone 4-layer Obsidian SVGs or [Archify](https://github.com/tt-a1i/archify) v1 `showcase` JSON specs |
 
 ---
 
@@ -22,7 +51,7 @@ npx skills add HTL2910/know-you-in-Github
 
 ```bash
 # Generate an instant visual executive briefing:
-npx github:HTL2910/know-you-in-Github brief ai --lang python --mode gems --html ./ai-brief.html
+npx github:HTL2910/know-you-in-Github brief https://github.com/Aditya1404Sal/wasmdroid --html ./wasmdroid-brief.html
 
 # Or install globally from v1.3.0:
 npm install -g github:HTL2910/know-you-in-Github#v1.3.0
@@ -31,33 +60,27 @@ know-you-in-github --version
 
 ---
 
-## Commands & Examples
-
-### One-Shot Executive Briefings (New in v1.3.0)
+## Usage Examples
 
 ```bash
-# Auto-detects repo, user profile, or field and builds an SVG-chart visual HTML briefing:
-know-you-in-github brief morluto/rea --html ./rea-brief.html
+# 1. One-shot Executive Visual Briefings (auto-detects repo, developer, or field)
+know-you-in-github brief Aditya1404Sal/wasmdroid --html ./wasmdroid-brief.html
 know-you-in-github brief HTL2910 --probe 2 --html ./htl2910-brief.html
-know-you-in-github brief ai --lang python --mode rising --html ./ai-python-brief.html
-```
+know-you-in-github brief ai --lang python --mode gems --html ./ai-python-brief.html
 
-### Global Discovery, Audits & Ecosystem
-
-```bash
-# Hunt rising / hidden-gem / upgrade-ready repos by domain & language
+# 2. Global Field & Builder Hunting
 know-you-in-github discover ai --lang python --mode rising --limit 8 --html ./ai-python.html
+know-you-in-github hunt "reverse engineering" --mode rising --limit 5
 know-you-in-github devs ai --lang python --limit 10 --html ./ai-builders.html
 
-# Discover hidden gems, quick wins & revival targets on a profile
+# 3. Deep Repo Audits, Opportunities & Ecosystem Maps
 know-you-in-github opportunities HTL2910 --probe 3 --html ./opportunities.html
-
-# 5-pillar repository health audit (CI, tests, hygiene, PR/issue pulse, P0-P2 roadmap)
 know-you-in-github audit morluto/rea --html ./rea-audit.html
-
-# Portfolio clusters & side-by-side comparisons (+ HTML boards)
 know-you-in-github ecosystem HTL2910 --html ./ecosystem.html
 know-you-in-github compare HTL2910 tt-a1i --html ./compare.html
+
+# 4. Archify Architecture Export
+know-you-in-github arch HTL2910 --format archify-json --out ./profile.archify.json
 ```
 
 ---
