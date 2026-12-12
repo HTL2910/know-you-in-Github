@@ -2,24 +2,25 @@
 name: know-you-in-github
 description: >-
   Generate one-shot executive visual GitHub briefings (inline SVG gauges, bar & donut charts, Dark/Light
-  HTML dashboards with PDF print & TL;DR copy), search and hunt rising, hidden-gem, or upgrade-ready
-  GitHub repositories and active builders globally across technical fields (AI, agents, software,
-  Python, TypeScript, Rust, CLI, security, web, backend, game, data), analyze any GitHub profile or
-  organization, discover under-developed repos (hidden gems, quick wins, revivals, productization),
-  perform deep 5-pillar repo health audits (CI, tests, security hygiene, issues, P0/P1/P2 roadmap),
-  map ecosystem clusters, or export Archify v1 showcase JSON. Use when the user asks for a fast,
-  beautiful, visual GitHub report/briefing, searches/discovers trending or niche repos, evaluates a
-  GitHub profile/repo, plans upgrades, or mentions know-you-in-github.
+  HTML dashboards with PDF print & TL;DR copy, plus automatic head-to-head competitive benchmarking
+  against same-niche peers), search and hunt rising, hidden-gem, or upgrade-ready GitHub repositories
+  and active builders globally across technical fields (AI, agents, software, Python, TypeScript, Rust,
+  CLI, security, web, backend, game, data), analyze any GitHub profile or organization, discover
+  under-developed repos (hidden gems, quick wins, revivals, productization), perform deep 5-pillar repo
+  health audits (CI, tests, security hygiene, issues, P0/P1/P2 roadmap), map ecosystem clusters, or export
+  Archify v1 showcase JSON. Use when the user asks for a fast, beautiful, visual GitHub report/briefing,
+  compares a repo against similar tools, searches/discovers trending or niche repos, evaluates a GitHub
+  profile/repo, plans upgrades, or mentions know-you-in-github.
 license: MIT
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   author: HTL2910
   repository: https://github.com/HTL2910/know-you-in-Github
 ---
 
 # Know You in GitHub
 
-Zero-dependency AI Agent Skill and CLI (`know-you-in-github` v1.3.0) built for **5-second executive comprehension** and magazine-grade **HTML + inline SVG visual reports**.
+Zero-dependency AI Agent Skill and CLI (`know-you-in-github` v1.4.0) built for **5-second executive comprehension**, automatic **target-vs-peers competitive analysis**, and magazine-grade **HTML + inline SVG visual reports**.
 
 ## Quick Invocation
 
@@ -48,7 +49,8 @@ know-you-in-github <command> [args] [options]
 
 Whenever the user wants a **fast, easy-to-read, visually polished briefing**, default to `brief <target> --html <path>.html` (or add `--html` to `discover`, `audit`, `profile`, `opportunities`, `ecosystem`, `compare`):
 - Present only the **⚡ Executive Verdict** + **3 Key Takeaways** + **Top 3 Spotlight** in chat, paired with the clickable HTML file link.
-- The HTML report bundles pure-SVG gauges/charts, Dark/Light mode toggle, Save PDF / Print layout, and 1-click Copy TL;DR.
+- When briefing a repository (`briefType === "repo"`), **ALWAYS include the Head-to-Head Competitive Comparison (`peerComparison`)** from the JSON/Markdown output: state why the target wins (`targetMoat` / `targetWins`), where each peer wins (`peerWins`), and the exact decision rule (`whenToPick`) so the user never has to inspect peers individually.
+- The HTML report bundles pure-SVG gauges/charts, competitive benchmarking matrix, Dark/Light mode toggle, Save PDF / Print layout, and 1-click Copy TL;DR.
 
 ## References
 

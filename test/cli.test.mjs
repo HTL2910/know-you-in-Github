@@ -521,3 +521,105 @@ test("brief command auto-detects repo, profile, and topic and emits Executive Vi
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("compareTargetWithPeers and brief repo flow produce head-to-head Markdown & HTML comparison", () => {
+  const unitZero = Engine.Discovery.compareTargetWithPeers(
+    {
+      fullName: "org/tool",
+      analyzed: { name: "tool", license: { spdx_id: "MIT" }, stargazers_count: 100, open_issues_count: 2 },
+      audit: { healthScore: 80, grade: "B" },
+    },
+    []
+  );
+  assert.equal(unitZero.peerCount, 0);
+
+  const unitComp = Engine.Discovery.compareTargetWithPeers(
+    {
+      fullName: "org/wasmdroid",
+      analyzed: {
+        name: "wasmdroid",
+        description: "Android running in a browser tab via WebAssembly with zero install",
+        language: "JavaScript",
+        license: { spdx_id: "MIT" },
+        homepage: "https://wasmdroid.dev",
+        stargazers_count: 1356,
+        open_issues_count: 4,
+        created_at: "2026-12-06T00:00:00Z",
+        needScores: { use: 98, contribute: 100 },
+      },
+      audit: { healthScore: 79, grade: "B", upgradeActions: [{ priority: "P0", title: "Add CI" }] },
+    },
+    [
+      {
+        full_name: "peer/native-vm",
+        name: "native-vm",
+        html_url: "https://github.com/peer/native-vm",
+        language: "C++",
+        license: "GPL-3.0",
+        stars: 8200,
+        openIssues: 280,
+        starsPerDay: 4100,
+        homepage: "https://nativevm.dev",
+        needScores: { use: 80, contribute: 100 },
+        description: "Native mobile virtual machine",
+      },
+    ],
+    { nowMs: Date.parse("2026-12-12T00:00:00Z") }
+  );
+  assert.equal(unitComp.peerCount, 1);
+  assert.ok(unitComp.peerDiffs[0].targetWins.some((w) => /Permissive MIT/i.test(w)));
+  assert.ok(unitComp.peerDiffs[0].targetWins.some((w) => /Cleaner backlog/i.test(w)));
+  assert.ok(unitComp.peerDiffs[0].peerWins.some((w) => /faster velocity|larger traction/i.test(w)));
+  assert.match(unitComp.peerDiffs[0].whenToPick, /Pick wasmdroid/i);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "kyig-comp-brief-"));
+  try {
+    const sampleProf = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
+    const sampleSearch = JSON.parse(fs.readFileSync(searchFixturePath, "utf8"));
+    const combinedFixture = path.join(tmpDir, "combined-repo-peers.json");
+    fs.writeFileSync(
+      combinedFixture,
+      JSON.stringify({
+        repos: sampleProf.repos,
+        enrichments: sampleProf.enrichments,
+        audits: sampleProf.audits,
+        items: sampleSearch.items,
+      }),
+      "utf8"
+    );
+
+    const htmlPath = path.join(tmpDir, "repo-comp.html");
+    const mdRes = runCli([
+      "brief",
+      "sampledev/agent-scanner",
+      "--fixture",
+      combinedFixture,
+      "--html",
+      htmlPath,
+    ]);
+    assert.equal(mdRes.status, 0, mdRes.stderr);
+    assert.match(mdRes.stdout, /Competitive Comparison vs Same-Niche Peers/);
+    assert.match(mdRes.stdout, /Target Wins|agent-scanner Wins/);
+
+    const html = fs.readFileSync(htmlPath, "utf8");
+    assert.ok(html.includes("Competitive Benchmarking:"));
+    assert.ok(html.includes("beats this on:"));
+    assert.ok(!html.includes("<script>alert('xss')</script>"));
+    assert.ok(!html.includes("innerHTML"));
+
+    const jsonRes = runCli([
+      "brief",
+      "sampledev/agent-scanner",
+      "--fixture",
+      combinedFixture,
+      "--json",
+    ]);
+    assert.equal(jsonRes.status, 0, jsonRes.stderr);
+    const parsed = JSON.parse(jsonRes.stdout);
+    assert.ok(parsed.peerComparison);
+    assert.equal(parsed.peerComparison.peerCount, 3);
+    assert.ok(parsed.peerComparison.summary.bottomLine.length > 10);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

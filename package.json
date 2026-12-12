@@ -1,6 +1,6 @@
 {
   "name": "know-you-in-github",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "AI Agent Skill & zero-dependency CLI to discover rising/hidden-gem GitHub repos by field, rank builders, audit repo health, map ecosystems, and export HTML visual boards & Archify JSON.",
   "license": "MIT",
   "author": "HTL2910",

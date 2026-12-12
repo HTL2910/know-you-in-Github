@@ -13,6 +13,10 @@ Visual badges assigned per repo: `🔥 Rising Rocket`, `💎 Hidden Gem`, `🛠�
 
 Aggregates search results by owner (filtering out Organizations unless `--include-orgs`), scoring across matching repository count, total stars, and peak `★/day` velocity.
 
+## Competitive Benchmarking (`peerComparison` in `brief`)
+
+For single-repository briefings, `compareTargetWithPeers` benchmarks the audited repository against up to 3 active same-niche peers (`targetMoat`, `targetGaps`, `bottomLine`, and per-peer `targetWins`, `peerWins`, `whenToPick`) across license tier (`permissive` vs `copyleft`/`none`), star velocity (`★/day`), open-issue backlog cleanliness, browser/WASM or hosted demo readiness, and Direct Use / Contribute fit.
+
 ## 4-Need Intent Rubric (`0-100`)
 
 `learning` (study/docs), `use` (ready binaries/demos), `fork` (extensible original bases), `contribute` (active projects with open issues).

@@ -1,6 +1,6 @@
 # know-you-in-Github
 
-[![Version](https://img.shields.io/badge/version-1.3.0-38bdf8?style=flat-square)](https://github.com/HTL2910/know-you-in-Github/releases/tag/v1.3.0)
+[![Version](https://img.shields.io/badge/version-1.4.0-38bdf8?style=flat-square)](https://github.com/HTL2910/know-you-in-Github/releases/tag/v1.4.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](./LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-zero-a78bfa?style=flat-square)](#)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-fbbf24?style=flat-square)](#)
@@ -28,7 +28,7 @@ Generated live with `know-you-in-github brief https://github.com/Aditya1404Sal/w
 
 | Capability | Command | Output |
 | --- | --- | --- |
-| **One-Shot Executive Briefing** | `brief <repo\|user\|topic>` | Auto-detects target type; outputs ⚡ 5-Second Verdict + 3 Key Takeaways + optional SVG-chart HTML report (`--html`) |
+| **One-Shot Executive Briefing** | `brief <repo\|user\|topic>` | Auto-detects target type; outputs ⚡ 5-Second Verdict + 3 Key Takeaways + **Head-to-Head Peer Comparison (`targetWins` / `peerWins` / `whenToPick`)** + SVG-chart HTML report (`--html`) |
 | **Global Repo Discovery** | `discover <topic>` / `hunt <topic>` | Searches across GitHub (`rising` `★/day` velocity, `gems`, `upgrade`, `trending`) by field preset (`ai`, `agents`, `software`, `cli`, `security`...) & `--lang` |
 | **Active Builder Discovery** | `devs <topic>` | Ranks active developers shipping in a niche by total stars & peak `★/day` velocity |
 | **Account Upgrade Radar** | `opportunities <user>` | Surfaces `hidden-gem`, `quick-win`, `revival`, and `productize` candidates (with optional `--probe N` live tree inspection) |
@@ -53,8 +53,8 @@ npx skills add HTL2910/know-you-in-Github
 # Generate an instant visual executive briefing:
 npx github:HTL2910/know-you-in-Github brief https://github.com/Aditya1404Sal/wasmdroid --html ./wasmdroid-brief.html
 
-# Or install globally from v1.3.0:
-npm install -g github:HTL2910/know-you-in-Github#v1.3.0
+# Or install globally from v1.4.0:
+npm install -g github:HTL2910/know-you-in-Github#v1.4.0
 know-you-in-github --version
 ```
 
