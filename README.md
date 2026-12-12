@@ -1,6 +1,6 @@
 # know-you-in-Github
 
-[![Version](https://img.shields.io/badge/version-1.4.0-38bdf8?style=flat-square)](https://github.com/HTL2910/know-you-in-Github/releases/tag/v1.4.0)
+[![Version](https://img.shields.io/badge/version-1.5.0-38bdf8?style=flat-square)](https://github.com/HTL2910/know-you-in-Github/releases/tag/v1.5.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](./LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-zero-a78bfa?style=flat-square)](#)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-fbbf24?style=flat-square)](#)
@@ -53,8 +53,8 @@ npx skills add HTL2910/know-you-in-Github
 # Generate an instant visual executive briefing:
 npx github:HTL2910/know-you-in-Github brief https://github.com/Aditya1404Sal/wasmdroid --html ./wasmdroid-brief.html
 
-# Or install globally from v1.4.0:
-npm install -g github:HTL2910/know-you-in-Github#v1.4.0
+# Or install globally from v1.5.0:
+npm install -g github:HTL2910/know-you-in-Github#v1.5.0
 know-you-in-github --version
 ```
 
@@ -63,8 +63,9 @@ know-you-in-github --version
 ## Usage Examples
 
 ```bash
-# 1. One-shot Executive Visual Briefings (auto-detects repo, developer, or field)
+# 1. Visual Briefings: everyday plain mode (default) or deep developer mode (--audience tech)
 know-you-in-github brief Aditya1404Sal/wasmdroid --html ./wasmdroid-brief.html
+know-you-in-github brief Aditya1404Sal/wasmdroid --audience tech --html ./wasmdroid-audit.html
 know-you-in-github brief HTL2910 --probe 2 --html ./htl2910-brief.html
 know-you-in-github brief ai --lang python --mode gems --html ./ai-python-brief.html
 

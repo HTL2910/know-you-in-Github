@@ -1,4 +1,4 @@
-# CLI Reference — `know-you-in-github` v1.4.0
+# CLI Reference — `know-you-in-github` v1.5.0
 
 ## Invocation
 
@@ -19,8 +19,9 @@ know-you-in-github <command> [arguments] [options]
 ### `brief <repo|user|topic>`
 Auto-detects target type (`repo` when `owner/repo` or GitHub repo URL, `topic` for domain presets / `--lang` / `--mode` / phrases, otherwise `profile`) unless overridden with `--type <auto|repo|profile|topic>`.
 
-- Outputs compact Markdown (`⚡ Executive Verdict`, `🎯 3 Key Takeaways`, `🏆 Top Spotlight`, plus `⚔️ Competitive Comparison vs Same-Niche Peers` for `repo`) or rich `--json` (`peerComparison`).
-- With `--html <file>`, renders a magazine-grade report containing pure-SVG gauges, horizontal bar charts, donut charts, Head-to-Head Peer Comparison Matrix, Dark/Light theme toggle, Copy TL;DR button, and Print/PDF styles.
+- `--audience <plain|tech>` (default: `plain`):
+  - `plain`: everyday-user-friendly summary (`Quick Verdict`, `Highlights & Things To Keep In Mind`, `Compared With Similar Projects`) without devops jargon; HTML `--html` shows clean plain cards and collapses developer audit tables under `<details>`.
+  - `tech`: full engineering brief (`🎯 3 Key Takeaways`, `⚔️ Competitive Comparison`, and expanded 5-pillar CI/test/P0-P2 roadmap in HTML).
 - `--no-peers`: skip rising-peer discovery when briefing a single repository.
 - Also accepts `--lang`, `--mode`, `--days`, `--limit`, `--probe`, `--fixture`, `--out`.
 

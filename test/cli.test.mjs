@@ -383,7 +383,7 @@ test("discover and hunt rank global search fixtures, render 5-Second Hook, and e
     assert.equal(data.items[0].probeSignals.hasTests, true);
 
     const html = fs.readFileSync(htmlPath, "utf8");
-    assert.ok(html.includes("Executive Visual Briefing"));
+    assert.ok(html.includes("Visual Summary"));
     assert.ok(html.includes("<svg"));
     assert.ok(!html.includes("<script>alert('xss')</script>"));
     assert.ok(!html.includes("innerHTML"));
@@ -451,15 +451,33 @@ test("brief command auto-detects repo, profile, and topic and emits Executive Vi
       repoHtml,
     ]);
     assert.equal(rRes.status, 0, rRes.stderr);
-    assert.match(rRes.stdout, /⚡ Executive Brief:/);
-    assert.match(rRes.stdout, /🎯 3 Key Takeaways/);
+    assert.match(rRes.stdout, /Quick Verdict/);
+    assert.match(rRes.stdout, /Highlights & Things To Keep In Mind/);
+    assert.ok(!rRes.stdout.includes("busFactorRisk="));
     const rHtmlRaw = fs.readFileSync(repoHtml, "utf8");
     assert.ok(rHtmlRaw.includes("<svg"));
+    assert.ok(rHtmlRaw.includes("tech-details"));
+    assert.ok(rHtmlRaw.includes("Visual Summary"));
     assert.ok(rHtmlRaw.includes("themeToggle"));
     assert.ok(rHtmlRaw.includes("printBtn"));
     assert.ok(rHtmlRaw.includes("copyTldrBtn"));
     assert.ok(!rHtmlRaw.includes("innerHTML"));
     assert.ok(!rHtmlRaw.includes("<script>alert"));
+
+    const techRes = runCli([
+      "brief",
+      "sampledev/agent-scanner",
+      "--audience",
+      "tech",
+      "--fixture",
+      fixturePath,
+    ]);
+    assert.equal(techRes.status, 0, techRes.stderr);
+    assert.match(techRes.stdout, /⚡ Executive Brief:/);
+    assert.match(techRes.stdout, /🎯 3 Key Takeaways/);
+
+    const badAud = runCli(["brief", "sampledev/agent-scanner", "--audience", "invalid"]);
+    assert.equal(badAud.status, 2);
 
     const profHtml = path.join(tmpDir, "profile-brief.html");
     const pRes = runCli([
@@ -589,7 +607,7 @@ test("compareTargetWithPeers and brief repo flow produce head-to-head Markdown &
     );
 
     const htmlPath = path.join(tmpDir, "repo-comp.html");
-    const mdRes = runCli([
+    const plainCompRes = runCli([
       "brief",
       "sampledev/agent-scanner",
       "--fixture",
@@ -597,13 +615,32 @@ test("compareTargetWithPeers and brief repo flow produce head-to-head Markdown &
       "--html",
       htmlPath,
     ]);
+    assert.equal(plainCompRes.status, 0, plainCompRes.stderr);
+    assert.match(plainCompRes.stdout, /Compared With Similar Projects/);
+
+    const plainHtml = fs.readFileSync(htmlPath, "utf8");
+    assert.ok(plainHtml.includes("Compared With Similar Projects"));
+    assert.ok(plainHtml.includes("tech-details"));
+    assert.ok(!plainHtml.includes("innerHTML"));
+
+    const techHtmlPath = path.join(tmpDir, "repo-comp-tech.html");
+    const mdRes = runCli([
+      "brief",
+      "sampledev/agent-scanner",
+      "--audience",
+      "tech",
+      "--fixture",
+      combinedFixture,
+      "--html",
+      techHtmlPath,
+    ]);
     assert.equal(mdRes.status, 0, mdRes.stderr);
     assert.match(mdRes.stdout, /Competitive Comparison vs Same-Niche Peers/);
     assert.match(mdRes.stdout, /Target Wins|agent-scanner Wins/);
 
-    const html = fs.readFileSync(htmlPath, "utf8");
+    const html = fs.readFileSync(techHtmlPath, "utf8");
     assert.ok(html.includes("Competitive Benchmarking:"));
-    assert.ok(html.includes("beats this on:"));
+    assert.ok(html.includes("Better for agent-scanner:"));
     assert.ok(!html.includes("<script>alert('xss')</script>"));
     assert.ok(!html.includes("innerHTML"));
 

@@ -14,6 +14,7 @@ const VALID_FORMATS = new Set(["svg", "archify-json"]);
 const VALID_CATEGORIES = new Set(["all", "hidden-gem", "quick-win", "revival", "productize"]);
 const VALID_MODES = new Set(["rising", "gems", "upgrade", "trending"]);
 const VALID_BRIEF_TYPES = new Set(["auto", "repo", "profile", "topic"]);
+const VALID_AUDIENCES = new Set(["plain", "tech"]);
 
 class CliUsageError extends Error {
   constructor(message) {
@@ -57,7 +58,8 @@ function getHelpText() {
     "  -h, --help                   Show help",
     "",
     "COMMAND OPTIONS",
-    "  brief:         --type <auto|repo|profile|topic>, --lang, --mode, --days, --probe, --no-peers, --html",
+    "  brief:         --audience <plain|tech> (default plain), --type <auto|repo|profile|topic>,",
+    "                 --lang, --mode, --days, --probe, --no-peers, --html",
     "  discover/hunt: --lang <name>, --mode <rising|gems|upgrade|trending>, --days <n> (default 90),",
     "                 --limit <n> (default 10), --probe <n> (default 0), --html <file>",
     "  devs:          --lang <name>, --days <n>, --limit <n>, --include-orgs, --html <file>",
@@ -128,6 +130,7 @@ function parseArgs(argv) {
         "--out",
         "--html",
         "--type",
+        "--audience",
         "--need",
         "--domain",
         "--lang",
@@ -162,6 +165,13 @@ function parseArgs(argv) {
           );
         }
         flags.type = val;
+      } else if (arg === "--audience") {
+        if (!VALID_AUDIENCES.has(val)) {
+          throw new CliUsageError(
+            `Invalid --audience "${val}". Use plain or tech.`
+          );
+        }
+        flags.audience = val;
       }
       else if (arg === "--fixture") {
         flags.fixture = val;
@@ -235,10 +245,10 @@ function writeOutOrPrint(outPath, payload, asJsonReceipt, meta = {}) {
   process.stdout.write(payload);
 }
 
-function maybeWriteHtmlBoard(htmlPath, kind, data) {
+function maybeWriteHtmlBoard(htmlPath, kind, data, options = {}) {
   if (!htmlPath) return null;
   const resolved = path.resolve(htmlPath);
-  const html = Engine.HtmlBoard.renderHtmlBoard(kind, data);
+  const html = Engine.HtmlBoard.renderHtmlBoard(kind, data, options);
   fs.mkdirSync(path.dirname(resolved), { recursive: true });
   fs.writeFileSync(resolved, html, "utf8");
   return resolved;
@@ -269,6 +279,7 @@ async function run() {
     if (args.length < 1) {
       throw new CliUsageError("Command 'brief' requires <repo|user|topic>.");
     }
+    const audience = flags.audience || "plain";
     const result = await Engine.buildBrief(args.join(" "), {
       ...commonOpts,
       type: flags.type || "auto",
@@ -279,15 +290,16 @@ async function run() {
       probe: flags.probe || 0,
       noPeers: flags.noPeers,
     });
-    const htmlPath = maybeWriteHtmlBoard(flags.html, "brief", result);
-    const enrichedResult = htmlPath ? { ...result, htmlPath } : result;
+    const htmlPath = maybeWriteHtmlBoard(flags.html, "brief", result, { audience });
+    const enrichedResult = htmlPath ? { ...result, audience, htmlPath } : { ...result, audience };
     const output = flags.json
       ? JSON.stringify(enrichedResult, null, 2) + "\n"
-      : Engine.Formatters.formatBriefMarkdown(result) +
+      : Engine.Formatters.formatBriefMarkdown(result, { audience }) +
         (htmlPath ? `\n_Visual HTML board written to ${htmlPath}_\n` : "");
     writeOutOrPrint(flags.out, output, flags.json, {
       command,
       briefType: result.briefType,
+      audience,
       target: result.target,
       htmlPath,
     });
